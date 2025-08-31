@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposta de Votação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #pollTitle:hover {
+            cursor: text;
+        }
+        .btn-gradient {
+            background-size: 200% 100%;
+            transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-gradient:hover {
+            background-position: 100% 0;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .vote-btn-gradient {
+            background-size: 200% 100%;
+            transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .vote-btn-gradient:hover {
+            background-position: 100% 0;
+            transform: scale(1.05);
+            box-shadow: 0 5px 10px -2px rgba(0, 0, 0, 0.1);
+        }
+        .voted-btn {
+            background-color: #10B981 !important; /* Cor verde para voto */
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+        .voted-btn:hover {
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body class="p-8 flex items-center justify-center min-h-screen relative overflow-hidden">
+    <!-- Fundo estilizado para imitar o cenário do bosque -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#E8E2AA] to-[#A0D468]"></div>
+    <div class="absolute bottom-0 w-full h-1/2 bg-[#B2C968] rounded-t-[50%_50%]"></div>
+
+<div class="flex flex-col items-center justify-center w-full max-w-6xl z-10">
+
+    <!-- Painel de Votação -->
+    <div class="bg-[#F8F5E8] rounded-xl shadow-lg p-8 w-full max-w-lg lg:max-w-xl">
+        <h1 id="pollTitle" contenteditable="false" class="text-3xl font-bold text-green-800 text-center mb-2 focus:outline-none focus:ring-2 focus:ring-green-600 rounded px-2 py-1">Qual a melhor hora para o evento?</h1>
+        <p class="text-sm text-green-700 text-center mb-6">Clique em uma opção para votar.</p>
+        <div id="options-container" class="flex flex-col space-y-4 mb-6">
+            <!-- As opções de votação serão adicionadas aqui pelo JavaScript -->
+        </div>
+
+        <!-- Botões de edição -->
+        <div id="editing-buttons" class="grid grid-cols-2 gap-4">
+            <!-- Botão para gerar ideias com a API do Gemini -->
+            <button id="generateIdeasBtn" class="btn-gradient bg-gradient-to-br from-purple-500 to-indigo-600 text-white font-semibold py-2 px-4 rounded-full shadow-md">
+                <div class="flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.5a1 1 0 01-2 0V3a1 1 0 011-1zM4.72 5.28a1 1 0 010 1.414l-1.06 1.06a1 1 0 01-1.414-1.414l1.06-1.06a1 1 0 011.414 0zM17.76 5.28a1 1 0 010 1.414l-1.06 1.06a1 1 0 01-1.414-1.414l1.06-1.06a1 1 0 011.414 0zM2 10a1 1 0 011-1h1.5a1 1 0 010 2H3a1 1 0 01-1-1zM16.5 10a1 1 0 011-1H18a1 1 0 010 2h-1.5a1 1 0 01-1-1zM4.72 14.72a1 1 0 011.414 0l1.06 1.06a1 1 0 01-1.414 1.414l-1.06-1.06a1 1 0 010-1.414zM17.76 14.72a1 1 0 011.414 0l1.06 1.06a1 1 0 01-1.414 1.414l-1.06-1.06a1 1 0 010-1.414zM10 16.5a1 1 0 01-1-1V15a1 1 0 012 0v1.5a1 1 0 01-1 1z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Gerar Ideias</span>
+                </div>
+            </button>
+            <!-- Botão para adicionar uma nova opção -->
+            <button id="addOptionBtn" class="btn-gradient bg-gradient-to-br from-lime-500 to-green-600 text-white font-semibold py-2 px-4 rounded-full shadow-md">
+                <div class="flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-9V6a1 1 0 012 0v3h3a1 1 0 010 2h-3v3a1 1 0 01-2 0v-3H6a1 1 0 010-2h3z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Adicionar Opção</span>
+                </div>
+            </button>
+            <!-- Botão para redefinir a votação -->
+            <button id="resetPollBtn" class="btn-gradient bg-gradient-to-br from-orange-500 to-red-600 text-white font-semibold py-2 px-4 rounded-full shadow-md">
+                <div class="flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8.707 11.707a1 1 0 01-1.414-1.414L8.586 9.5l-1.293-1.293a1 1 0 011.414-1.414L10 8.586l1.293-1.293a1 1 0 111.414 1.414L11.414 10l1.293 1.293a1 1 0 01-1.414 1.414L10 11.414l-1.293 1.293z" />
+                    </svg>
+                    <span>Redefinir</span>
+                </div>
+            </button>
+            <!-- Botão para encerrar a votação -->
+            <button id="endPollBtn" class="btn-gradient bg-gradient-to-br from-slate-600 to-gray-800 text-white font-semibold py-2 px-4 rounded-full shadow-md">
+                <div class="flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2.586L7.707 9.293a1 1 0 00-1.414 1.414L8.586 12 6.293 14.293a1 1 0 001.414 1.414L10 13.414l2.293 2.293a1 1 0 001.414-1.414L11.414 12l2.293-2.293a1 1 0 00-1.414-1.414L10 10.586V7z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Encerrar</span>
+                </div>
+            </button>
+        </div>
+        
+        <!-- Botão para compartilhar, visível para todos -->
+        <button id="sharePollBtn" class="mt-4 bg-gray-500 text-white font-semibold py-2 px-4 rounded-full shadow-md hover:bg-gray-600 transition-colors w-full">
+            Compartilhar 🔗
+        </button>
+        
+        <div id="statusMessage" class="mt-4 text-center text-sm text-green-600"></div>
+    </div>
+    <div id="userIdDisplay" class="mt-4 p-2 bg-gray-100 rounded-lg text-xs text-gray-600"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Variáveis globais para Firebase e estado
+    let db;
+    let auth;
+    let userId = null;
+    let app;
+    let pollDocRef;
+
+    const pollTitle = document.getElementById('pollTitle');
+    const optionsContainer = document.getElementById('options-container');
+    const addOptionBtn = document.getElementById('addOptionBtn');
+    const resetPollBtn = document.getElementById('resetPollBtn');
+    const generateIdeasBtn = document.getElementById('generateIdeasBtn');
+    const endPollBtn = document.getElementById('endPollBtn');
+    const editingButtonsContainer = document.getElementById('editing-buttons');
+    const sharePollBtn = document.getElementById('sharePollBtn');
+    const statusMessage = document.getElementById('statusMessage');
+    const userIdDisplay = document.getElementById('userIdDisplay');
+
+    const initialState = {
+        title: "Qual a melhor hora para o evento?",
+        options: [
+            { id: 'option1', text: "9:00", votes: 0, votedBy: [] },
+            { id: 'option2', text: "14:00", votes: 0, votedBy: [] },
+            { id: 'option3', text: "19:00", votes: 0, votedBy: [] }
+        ],
+        creatorId: null,
+        status: "open"
+    };
+
+    // Função para renderizar as opções de votação
+    function renderPoll(data) {
+        if (!data || !data.options) {
+            console.error("Dados de votação inválidos.");
+            return;
+        }
+
+        const isCreator = userId === data.creatorId;
+        const isPollClosed = data.status === "closed";
+
+        pollTitle.textContent = data.title;
+        pollTitle.contentEditable = isCreator && !isPollClosed;
+        
+        editingButtonsContainer.classList.toggle('hidden', !isCreator);
+        endPollBtn.classList.toggle('hidden', isPollClosed);
+
+        if (isPollClosed) {
+            statusMessage.textContent = 'A votação foi encerrada!';
+            statusMessage.style.color = '#B91C1C';
+        } else {
+            statusMessage.textContent = '';
+            statusMessage.style.color = '';
+        }
+
+        optionsContainer.innerHTML = '';
+
+        // Lógica para determinar a(s) opção(ões) vencedora(s)
+        let maxVotes = 0;
+        let winningOptionIds = [];
+        const totalVotes = data.options.reduce((sum, option) => sum + option.votes, 0);
+        
+        if (data.options.length > 0) {
+            maxVotes = Math.max(...data.options.map(o => o.votes));
+            if (maxVotes > 0) {
+                winningOptionIds = data.options.filter(o => o.votes === maxVotes).map(o => o.id);
+            }
+        }
+        
+        data.options.forEach(option => {
+            const isVotedByUser = option.votedBy && option.votedBy.includes(userId);
+            const isWinner = isPollClosed && winningOptionIds.includes(option.id);
+            
+            const voteButtonClasses = isVotedByUser ? 'vote-btn-gradient voted-btn' : 'vote-btn-gradient bg-gradient-to-br from-green-500 to-emerald-600';
+            const inputDisabled = !isCreator || isPollClosed ? 'disabled' : '';
+            const winnerRingClass = isWinner ? 'ring-4 ring-green-500 ring-offset-2 shadow-lg' : '';
+
+            const voteButtonDisabled = isPollClosed || isVotedByUser ? 'disabled' : '';
+
+            // Lógica da barra de progresso
+            const votePercentage = totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
+
+            const optionHtml = `
+                <div class="bg-white p-4 rounded-lg shadow-md flex flex-col space-y-2 ${winnerRingClass}">
+                    <div class="flex items-center justify-between">
+                        <input type="text" value="${option.text}" id="input-${option.id}"
+                            class="flex-grow p-2 border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-green-500 rounded-md transition-colors ${inputDisabled ? 'text-gray-500' : 'text-gray-800'}"
+                            data-id="${option.id}"
+                            onchange="handleOptionChange(event)"
+                            ${inputDisabled}
+                        >
+                        <div class="flex items-center space-x-4">
+                            <span class="text-green-700 font-bold">${option.votes} votos</span>
+                            <button id="vote-btn-${option.id}"
+                                    class="px-5 py-2 text-white font-semibold rounded-full shadow-md transition-colors duration-200 ${voteButtonClasses}"
+                                    onclick="handleVote('${option.id}')"
+                                    ${voteButtonDisabled}>
+                                Votar
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Barra de progresso -->
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-500 h-full rounded-full transition-all duration-500 ease-out" style="width: ${votePercentage}%;"></div>
+                    </div>
+                </div>
+            `;
+            optionsContainer.insertAdjacentHTML('beforeend', optionHtml);
+        });
+    }
+
+    // Função para salvar mudanças no título
+    async function saveTitle() {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            return;
+        }
+        try {
+            await setDoc(pollDocRef, { title: pollTitle.textContent }, { merge: true });
+        } catch (e) {
+            console.error("Erro ao salvar o título: ", e);
+            statusMessage.textContent = 'Erro ao salvar o título.';
+        }
+    }
+
+    // Adiciona listener para salvar o título quando a edição terminar
+    pollTitle.addEventListener('blur', saveTitle);
+    
+    // Função para tratar a alteração do texto da opção
+    window.handleOptionChange = async function(event) {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            return;
+        }
+        const optionId = event.target.getAttribute('data-id');
+        const newText = event.target.value;
+
+        try {
+            const docSnap = await getDoc(pollDocRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                const updatedOptions = data.options.map(opt => 
+                    opt.id === optionId ? { ...opt, text: newText } : opt
+                );
+                await setDoc(pollDocRef, { options: updatedOptions }, { merge: true });
+            }
+        } catch (e) {
+            console.error("Erro ao atualizar a opção: ", e);
+            statusMessage.textContent = 'Erro ao atualizar a opção.';
+        }
+    }
+
+    // Função para adicionar uma nova opção
+    addOptionBtn.addEventListener('click', async () => {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            return;
+        }
+        try {
+            const docSnap = await getDoc(pollDocRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                const newOptionId = 'option' + (data.options.length + 1);
+                const newOptions = [...data.options, { id: newOptionId, text: `Nova Opção`, votes: 0, votedBy: [] }];
+                await setDoc(pollDocRef, { options: newOptions }, { merge: true });
+            }
+        } catch (e) {
+            console.error("Erro ao adicionar nova opção: ", e);
+            statusMessage.textContent = 'Erro ao adicionar nova opção.';
+        }
+    });
+
+    // Função para redefinir a votação
+    resetPollBtn.addEventListener('click', async () => {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            return;
+        }
+        try {
+            const docSnap = await getDoc(pollDocRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                const resetOptions = data.options.map(opt => ({
+                    ...opt,
+                    votes: 0,
+                    votedBy: []
+                }));
+                await setDoc(pollDocRef, { options: resetOptions }, { merge: true });
+                statusMessage.textContent = 'Votação redefinida com sucesso!';
+            }
+        } catch (e) {
+            console.error("Erro ao redefinir a votação: ", e);
+            statusMessage.textContent = 'Erro ao redefinir a votação.';
+        }
+    });
+
+    // Nova função para encerrar a votação
+    endPollBtn.addEventListener('click', async () => {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            return;
+        }
+        try {
+            await setDoc(pollDocRef, { status: "closed" }, { merge: true });
+            statusMessage.textContent = 'Votação encerrada com sucesso!';
+            statusMessage.style.color = '#B91C1C';
+        } catch (e) {
+            console.error("Erro ao encerrar a votação:", e);
+            statusMessage.textContent = 'Erro ao encerrar a votação.';
+        }
+    });
+
+    // Função para lidar com o voto
+    window.handleVote = async function(votedOptionId) {
+        if (!userId) {
+            console.error("Usuário não autenticado.");
+            statusMessage.textContent = 'Usuário não autenticado. O voto não foi salvo.';
+            return;
+        }
+        try {
+            const docSnap = await getDoc(pollDocRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                if (data.status === "closed") {
+                    statusMessage.textContent = 'A votação já foi encerrada.';
+                    return;
+                }
+                const hasVoted = data.options.some(opt => opt.votedBy && opt.votedBy.includes(userId));
+
+                if (hasVoted) {
+                    statusMessage.textContent = 'Você já votou!';
+                    return;
+                }
+
+                const updatedOptions = data.options.map(option => {
+                    if (option.id === votedOptionId) {
+                        return {
+                            ...option,
+                            votes: option.votes + 1,
+                            votedBy: [...(option.votedBy || []), userId]
+                        };
+                    }
+                    return option;
+                });
+
+                await setDoc(pollDocRef, { options: updatedOptions }, { merge: true });
+            }
+        } catch (e) {
+            console.error("Erro ao votar: ", e);
+            statusMessage.textContent = 'Erro ao votar.';
+        }
+    };
+    
+    // Função para gerar ideias com a API do Gemini
+    generateIdeasBtn.addEventListener('click', async () => {
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        const userQuery = `Gere 3 ideias de opções curtas para uma votação com o seguinte título: "${pollTitle.textContent}". Responda em formato JSON, com um array de strings.`;
+
+        try {
+            statusMessage.textContent = 'Gerando ideias...';
+            generateIdeasBtn.disabled = true;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "STRING"
+                        }
+                    }
+                }
+            };
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Erro na API: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            const jsonString = result.candidates[0].content.parts[0].text;
+            const newIdeas = JSON.parse(jsonString);
+
+            if (Array.isArray(newIdeas) && newIdeas.length > 0) {
+                const docSnap = await getDoc(pollDocRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    let updatedOptions = [];
+
+                    newIdeas.forEach((idea, index) => {
+                        const newOptionId = 'option' + (data.options.length + 1 + index);
+                        updatedOptions.push({ id: newOptionId, text: idea, votes: 0, votedBy: [] });
+                    });
+
+                    // Limpa as opções existentes e adiciona as novas ideias
+                    const finalOptions = [...updatedOptions];
+                    await setDoc(pollDocRef, { options: finalOptions }, { merge: true });
+                    statusMessage.textContent = 'Novas ideias geradas e adicionadas!';
+                }
+            } else {
+                statusMessage.textContent = 'Não foi possível gerar ideias.';
+            }
+
+        } catch (e) {
+            console.error("Erro ao gerar ideias com a API:", e);
+            statusMessage.textContent = `Erro: ${e.message}`;
+        } finally {
+            generateIdeasBtn.disabled = false;
+        }
+    });
+
+    // Função para copiar o link da votação para a área de transferência
+    sharePollBtn.addEventListener('click', () => {
+        try {
+            // O ID da enquete é o ID do documento Firestore
+            const pollId = 'main-poll'; 
+            const shareUrl = `${window.location.origin}/?pollId=${pollId}`;
+
+            // Cria um campo de texto temporário para segurar o URL
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+
+            // Seleciona o conteúdo do campo de texto
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999); // Para dispositivos móveis
+
+            // Copia o conteúdo selecionado para a área de transferência
+            document.execCommand('copy');
+            
+            // Remove o campo de texto temporário
+            document.body.removeChild(tempInput);
+
+            statusMessage.textContent = 'Link copiado! Compartilhe com seus amigos.';
+
+        } catch (err) {
+            console.error("Erro ao copiar o link:", err);
+            // Fallback para navegadores sem suporte
+            statusMessage.textContent = 'Erro ao copiar o link. Por favor, copie o URL da barra de endereços.';
+        }
+    });
+
+    // Inicialização da aplicação
+    window.onload = async function() {
+        setLogLevel('debug'); // Ativa logs de depuração para o Firestore
+        try {
+            const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+            // Autenticação do usuário
+            const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            userId = auth.currentUser?.uid || crypto.randomUUID();
+            userIdDisplay.textContent = `Seu ID de Usuário: ${userId}`;
+
+            pollDocRef = doc(db, `artifacts/${appId}/public/data/polls`, 'main-poll');
+
+            // Verifica se o documento já existe. Se não, cria com os dados iniciais.
+            const docSnap = await getDoc(pollDocRef);
+            if (!docSnap.exists()) {
+                const newInitialState = { ...initialState, creatorId: userId };
+                await setDoc(pollDocRef, newInitialState);
+            }
+
+            // Listener em tempo real para o documento
+            onSnapshot(pollDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    renderPoll(docSnap.data());
+                }
+            }, (error) => {
+                console.error("Erro ao carregar a votação em tempo real: ", error);
+                statusMessage.textContent = 'Erro ao carregar a votação.';
+            });
+        } catch (e) {
+            console.error("Erro na inicialização da aplicação:", e);
+            statusMessage.textContent = 'Erro ao iniciar a aplicação. Verifique o console.';
+        }
+    };
+</script>
+
+</body>
+</html>
